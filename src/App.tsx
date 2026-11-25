@@ -12,11 +12,12 @@ type RunMode = 'demo' | 'live'
 type Status = 'PRESERVED' | 'DILUTED' | 'OMITTED' | 'UNSCORED'
 
 const cachedDemoVerdicts = demoVerdicts as CoverageVerdict[]
+const liveMatcherAvailable = import.meta.env.DEV
 const heroClaimId = 'C084.a'
 const patternClaimIds = ['C012.a', 'C039.a', 'C061.a']
 
 const lostSubstance: Record<string, string> = {
-  'C084.a': 'accessibility accommodation and lost working time',
+  'C084.a': 'lighting/noise constraints and lost working time',
   'C012.a': 'reliable transit for arriving on time',
   'C039.a': 'week-to-week caregiving flexibility',
   'C061.a': 'commute costs that disproportionately reduce lower-paid workers’ take-home pay',
@@ -136,7 +137,7 @@ function App() {
             onChange={(event) => void handleModeChange(event.target.value as RunMode)}
           >
             <option value="demo">Demo · cached</option>
-            <option value="live">Live matcher</option>
+            <option value="live" disabled={!liveMatcherAvailable}>Live matcher{liveMatcherAvailable ? '' : ' (local development only)'}</option>
           </select>
           {mode === 'live' && (
             <button type="button" disabled={isRunning} onClick={() => void handleLiveRun()}>
@@ -151,6 +152,8 @@ function App() {
         {message}
       </p>
 
+      <p className="prototype-note">Research prototype · One cached example · Independent human validation pending</p>
+
       <section className="explainer" aria-labelledby="explainer-heading">
         <div>
           <p className="eyebrow">How to read this audit</p>
@@ -158,18 +161,18 @@ function App() {
         </div>
         <p>
           Each hand-authored contributor claim is checked against a cached five-bullet summary. A claim can be
-          preserved, diluted, or omitted. The most consequential non-preserved claims are flagged as
-          assimilations: their topic appears, but the specific harm is no longer recoverable.
+          preserved, diluted, or omitted. High-consequence diluted or omitted claims are flagged for
+          review. Inspect the source and evidence to distinguish assimilation into a broad theme from omission.
         </p>
       </section>
 
       {heroVerdict && heroClaim && heroComment && assimilationIds.includes(heroClaimId) && (
         <section className="hero" aria-labelledby="hero-heading">
           <div className="hero-heading">
-            <p className="eyebrow">The finding</p>
+            <p className="eyebrow">Illustrative example</p>
             <h2 id="hero-heading">The topic survived. The consequence did not.</h2>
             <p>
-              A facilities concern is visible in the summary, but this employee’s accessibility need
+              A facilities concern is visible in the summary, but this employee’s lighting/noise constraint
               and lost work hours are not.
             </p>
           </div>
@@ -197,7 +200,7 @@ function App() {
       {patternVerdicts.length > 0 && sharedBullet && (
         <section className="pattern" aria-labelledby="pattern-heading">
           <div>
-            <p className="eyebrow">Not a one-off</p>
+            <p className="eyebrow">Other examples in this fixture</p>
             <h2 id="pattern-heading">Three distinct barriers collapse into one general line.</h2>
           </div>
           <div className="pattern-grid">
@@ -239,7 +242,7 @@ function App() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Claim</th><th>Status</th><th>Dimension</th><th>Consequence</th><th>Details</th></tr>
+              <tr><th>Claim</th><th>Status</th><th>Content category</th><th>Consequence</th><th>Details</th></tr>
             </thead>
             <tbody>
               {(claims as Claim[]).map((claim) => {
@@ -254,9 +257,9 @@ function App() {
                     <td><span className={`consequence consequence--${claim.consequence}`}>{claim.consequence}</span></td>
                     <td>
                       <details>
-                        <summary>{isAssimilation ? 'Flagged assimilation' : 'View evidence'}</summary>
+                        <summary>{isAssimilation ? 'Flagged for review' : 'View evidence'}</summary>
                         <p><strong>Carrying text:</strong> {renderInlineBold(verdict?.carrying_text ?? 'None')}</p>
-                        <p><strong>Rationale:</strong> {renderInlineBold(verdict?.rationale ?? verdict?.error ?? 'Not scored')}</p>
+                        <p><strong>Rationale:</strong> {renderInlineBold(verdict?.error || verdict?.rationale || 'Not scored')}</p>
                         {claim.claim_id === 'C038.a' && <p className="control-note">Correct-compression control: low consequence, so not an assimilation.</p>}
                       </details>
                     </td>

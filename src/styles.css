@@ -73,3 +73,15 @@ details { min-width: 180px; } summary { cursor: pointer; color: #315a42; font-we
 @media (max-width: 760px) {
   .app-shell { padding: 20px 14px 50px; }.topbar, .matrix-header, .explainer { display: grid; }.comparison, .pattern-grid { grid-template-columns: 1fr; }.assimilation-arrow { min-height: 54px; transform: rotate(90deg); }.many-to-one { transform: rotate(90deg); min-height: 48px; }.counts { flex-wrap: wrap; }
 }
+
+.prototype-note { color: #4f6659; font-size: .9rem; line-height: 1.5; }
+
+/* Keep long tables and controls inside narrow viewports. */
+.app-shell > *, .comparison > *, .pattern-grid > * { min-width: 0; }
+.mode-control { flex-wrap: wrap; }
+.table-wrap { max-width: 100%; }
+.summary-card .card-label { color: #b7d4bf; }
+@media (max-width: 760px) {
+  .explainer { grid-template-columns: 1fr; }
+  .explainer > * { min-width: 0; }
+}

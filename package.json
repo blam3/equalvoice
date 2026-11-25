@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test --experimental-test-coverage --test-coverage-include='.test-dist/src/scoring/coverage.js' --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-lines=100 .test-dist/tests/coverage.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test --experimental-test-coverage --test-coverage-include='.test-dist/src/scoring/coverage.js' --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-lines=100 .test-dist/tests/coverage.test.js",
+    "preview": "vite preview"
   },
   "dependencies": {
     "openai": "^6.48.0",
