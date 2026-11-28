@@ -1,21 +1,21 @@
 # EqualVoice
 
-When an AI summarizes many people's feedback into a few bullets, it rarely
-deletes a marginalized voices (e.g., LGBTQ+, people with disabilities) outright — it **assimilates** it: the topic
+When an AI summarizes many people's feedback into a few bullet points, it rarely
+deletes marginalized voices (e.g., LGBTQ+, people with disabilities) outright. Rather, it **assimilates** their input, such that the topic
 is included in the summary, but the specific, consequential substance gets recoded as something
 the majority also wanted. An employee's disability accommodation need becomes a
-generic "quiet zones" line; three distinct equity barriers collapse into one
+generic "quiet zones" line. For example, three distinct barriers to equity collapse into one
 "manage flexibility" bullet. The summary looks complete, so no one notices what
-was flattened. EqualVoice is an **evaluation layer** — not another summarizer —
+was changed. EqualVoice is an **evaluation layer**, not another summarizer,
 that audits a summary claim by claim against the original contributions, scores
 each as PRESERVED / DILUTED / OMITTED with a GPT-5.6 matcher, and surfaces the
 high-consequence cases where a real concern was assimilated into a majority
-theme. It's built for anyone who summarizes many voices for making decisions: HR,
-product research, public consultation, community management.
+theme. It's built for anyone who summarizes many voices for making decisions, such as HR,
+product research, public consultation, and community management.
 
-EqualVoice is an **evaluation layer for AI summaries**, not another summarizer. It audits whether a compressed summary preserves the specific substance of every contributor's claim—and makes it easy to spot an especially subtle failure: **assimilation**.
+EqualVoice is an **evaluation layer for AI summaries**, it is not a summarizer itself. It audits whether a  summary preserves the specific substance of every contributor's claim and makes it easy to spot an especially subtle failure of many summarizers, which is **assimilating** minority voices into the broader group.
 
-In the included employee-feedback demo, a contributor's accessibility need is not deleted outright. The summary mentions noise and quiet zones, but the need for an accommodation—and the resulting lost work time—is no longer legible. EqualVoice makes that difference visible.
+In the included employee-feedback demo, a contributor's accessibility need is not deleted outright. The summary mentions noise and quiet zones, but the need for an accommodation, and the resulting lost work time, is no longer shown. EqualVoice makes that difference visible.
 
 ## Run the demo (no API key required)
 
@@ -41,8 +41,8 @@ npm run typecheck
 
 ## What to look at first
 
-1. The hero comparison: read the original employee comment beside the summary bullet.
-2. The gold callout: it names what became unrecoverable—an accessibility accommodation and lost working time.
+1. The comparison to the original data: read the original employee comment beside the summary bullet.
+2. The callout: it names what became unrecoverable — an accessibility accommodation and lost working time.
 3. The pattern view: several distinct barriers can collapse into a single general summary theme.
 4. The matrix: every hand-authored claim is marked `PRESERVED`, `DILUTED`, or `OMITTED`, with the evidence and rationale available inline.
 
@@ -52,14 +52,14 @@ The repository includes a cached corpus of 100 employee comments, one cached fiv
 
 Live mode is available from the UI for development demonstrations. With `OPENAI_API_KEY` configured on the local development server, it calls GPT-5.6 once per cached claim to re-run the claim-level matcher. Demo mode remains the default and never needs a key or network access.
 
-The content dimensions used in the fixture are informed by ADDRESSING as an internal scaffold. They describe the content of a claim—not the identity of its contributor—and are not a claim about any contributor's identity.
+The content dimensions used in the fixture are informed by the ADDRESSING framework from Pamela Hays as an internal scaffold. They describe the content of a claim—not the identity of its contributor—and are not a claim about any contributor's identity.
 
 ## Honesty and limitations
 
 1. **This is graded dilution, not deletion.** The tool does not claim the
    summarizer "erased" anyone. In every flagged case the *topic* survives in
    the summary — the specific, consequential substance is what's lost. The
-   disability example (C084) is the sharpest: a lighting/noise accommodation
+   disability example (C084) demonstrates this: a lighting/noise accommodation
    that costs the employee work hours is folded into a generic open-plan-noise
    facilities bullet. The topic looks covered, which is exactly why a human
    reader misses it.
@@ -75,13 +75,13 @@ The content dimensions used in the fixture are informed by ADDRESSING as an inte
    on the disability claim that the summarizer (GPT-5.6) had assimilated — so
    the pipeline can detect its own failure mode — but this is one encouraging
    result, not a full validation. Independent-matcher validation (a different
-   model as judge) and human-agreement checks are the honest next step.
+   model as judge) and human-agreement checks are the next step.
 
 The `dimension` categories are grounded in Pamela Hays' ADDRESSING framework,
 used internally to justify *why* these consequence categories rather than
 ad-hoc ones. It tags the content dimension of each claim, never a
 contributor's identity, and is deliberately kept out of the UI to avoid
-inviting a stereotyping/proxy reading.
+inviting a stereotyping reading.
 
 ## Demo-recording guide (under 3 minutes)
 
@@ -123,7 +123,7 @@ Keep the app in its default **Demo · cached** mode so the recording needs no AP
     `CoverageVerdict` type rather than redefining it, which kept the
     already-passing scoring tests valid.
 
-- **Review loop.** Codex reviewed each diff via `/review`; I human-checked the
+- **Review loop.** Codex reviewed each diff via `/review`; I checked the
   two highest-risk parts myself — the matcher parse/retry logic and the
   assimilation-flagging rule (high-consequence AND non-PRESERVED).
 ## Project structure
