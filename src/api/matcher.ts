@@ -30,7 +30,7 @@ export async function matchClaim(
     if (!response.ok || !('claim_id' in payload)) {
       return clientErrorVerdict(
         claim.claim_id,
-        `Matcher request failed: ${'error' in payload ? payload.error : response.statusText}`,
+        `Assessment request failed: ${'error' in payload ? payload.error : response.statusText}`,
       )
     }
 
@@ -38,7 +38,7 @@ export async function matchClaim(
   } catch (error) {
     return clientErrorVerdict(
       claim.claim_id,
-      `Matcher request failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      `Assessment request failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
     )
   }
 }
@@ -72,6 +72,6 @@ export async function cacheVerdicts(verdicts: readonly CoverageVerdict[]): Promi
 
   if (!response.ok) {
     const payload = (await response.json()) as ApiError
-    throw new Error(payload.error ?? 'Could not cache live verdicts.')
+    throw new Error(payload.error ?? 'Could not save the new assessments.')
   }
 }

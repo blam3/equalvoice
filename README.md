@@ -1,20 +1,38 @@
 # EqualVoice
 
-**An evaluation prototype for checking whose concerns survive an AI summary.**
+EqualVoice helps people who use AI to summarize feedback check what each contributor said against the account that reaches decision-makers. The demo follows 100 employee comments about a three-day office policy into a five-bullet executive summary.
 
-EqualVoice compares source claims with a summary and labels each as **preserved**,
-**diluted**, or **omitted**. It highlights high-consequence concerns for human
-review—for example, when a lighting/noise-related work constraint is compressed into a
-broad facilities recommendation and the individual constraint becomes unclear.
+![EqualVoice comparing an employee’s account of lost work time with the executive summary’s recommendation for quiet zones.](docs/demo.png)
 
-![EqualVoice cached demonstration](docs/demo.png)
+## What a manager would miss
 
-**Status:** working cached demo and optional local matcher. Independent human
-validation is pending. [Validation scope and next study](docs/validation.md).
+> On in-office days I sometimes lose a chunk of working time to lighting and background noise that I don't deal with at home.
+>
+> — Employee 84, demo comment
 
-## Try it locally
+The executive summary lists “open-plan noise” among several facilities concerns and recommends adding “quiet zones.” A manager reading that bullet has a reason to set aside quiet space. They would have no reason to ask about the lighting, or to check whether the employee can work a full day under those conditions.
 
-Use **Node.js 22** (the version used in CI) and npm.
+EqualVoice brings the comment and the facilities bullet together for review. Its saved assessment labels the employee’s claim **omitted** because the summary leaves out the loss of working time. A reviewer can read both passages and decide whether that judgment holds. [Source comments](fixtures/corpus.json) · [Executive summary](fixtures/summary.json) · [Saved assessments](fixtures/verdicts.json)
+
+## How the audit works
+
+1. A human author identifies one claim in each comment and rates the consequence of losing it. This gives the audit a specific point to look for, even when only one person raised it.
+2. For each claim, a model reads the summary and judges how much a reader could recover. **Preserved** means the summary conveys the substance of the claim. **Diluted** means it gives a partial account. **Omitted** means the evaluator could find no passage that conveys the claim. The interface shows the model’s reasoning and the relevant summary text when available.
+3. The software flags every high-consequence claim judged diluted or omitted. A reviewer can inspect those cases first and open any of the 100 assessments.
+
+The fairness question here is about whose experience enters the record used to make a decision. A concern raised once may warrant a policy change even if dozens of people describe a benefit. The audit tracks the content of comments. The demo supplies no basis for inferring anyone’s identity or estimating disparities between demographic groups.
+
+## What would make this useful in practice?
+
+Before an HR or public consultation team could rely on the flags, it would need to know how often the evaluator overlooks consequential losses and how often it sends reviewers back to claims the summary already covers. The demo uses one collection of comments, and the same model family produced the summary and the coverage judgments. Independent human validation is pending.
+
+The proposed study asks two reviewers to assess new comment–summary pairs independently, before seeing the model’s answers. Comparing their judgments with each other and with the model would show where the labels are ambiguous and which concerns the review queue misses. [Evaluation protocol](docs/validation.md)
+
+One follow-up would give a city consultation team several versions of the same briefing at different lengths. At what length does a resident’s explanation of why they cannot reach a bus stop disappear? Tracking that detail across versions could help editors set a word budget and decide when to include a source comment in the briefing.
+
+## Run the demo
+
+Use Node.js 22 and npm.
 
 ```bash
 git clone https://github.com/blam3/equalvoice.git
@@ -23,49 +41,15 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. **Demo · cached** is the default and makes
-no model calls. After dependencies are installed, the demo works without a
-network connection or API key. Start with the source/summary comparison, then
-inspect claim-level evidence in the coverage matrix.
+Open the URL printed by Vite. **Saved example** loads the saved assessments and works offline after installation, with no API key. Open a row in the claims table to read the evidence for its label. To preview a static build, run `npm run build` and then `npm run preview`.
 
-For a static build:
+### Request fresh assessments
 
-```bash
-npm run build
-npm run preview
-```
+The **New AI review** control asks GPT-5.6 to repeat the claim-by-claim review. Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, restart `npm run dev`, and select **New AI review**, then **Start review**. This option requires local development server access and an API account with access to `gpt-5.6`. The key stays on the server.
 
-The static build supports the cached demo. Live matching is available only on
-the local development server; `preview` does not provide the matcher API.
+A full run requests an assessment for each of the 100 claims, with up to five requests in flight. API charges may apply. The server retries an invalid response once and shows an error if the assessment still fails. Live results appear in the current session. Select **Saved example** to return to the committed example.
 
-## What is implemented
-
-| Component | Behavior |
-|---|---|
-| Reference fixtures | A corpus of 100 comments, one summary, and one authored reference claim per comment |
-| Matcher | Optional claim-level model calls; invalid JSON is retried once and failures become visible error verdicts |
-| Scoring | Pure TypeScript aggregation of verdicts; high-consequence diluted/omitted claims are flagged for review |
-| Interface | Source/summary comparisons, coverage counts, evidence, and per-claim rationale |
-
-Reference claims and consequence labels are described as hand-authored in the
-original build record. Cached verdicts are model judgments, not independent
-human reference labels. Content categories describe a claim, not a contributor's
-identity. The app does not infer protected characteristics.
-
-## Optional live matching
-
-Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and restart `npm run dev`.
-The key stays on the development server. Select **Live matcher**, then run it.
-A full run makes one request per claim, with up to five concurrent requests,
-and can incur API charges. The configured model is `gpt-5.6`; live use requires
-that model to be available to your account. No live API validation is claimed
-by this repository's automated checks.
-
-The committed cache is protected from overwrite. Live results appear in the
-current session; the cache endpoint returns a conflict while a cache exists.
-Return to **Demo · cached** to restore the committed example.
-
-## Validation and limitations
+## Development
 
 ```bash
 npm test
@@ -74,35 +58,8 @@ npm run typecheck
 npm run build
 ```
 
-CI runs these checks on every pull request and push to `main`. The test coverage
-threshold applies to the deterministic scoring module only. Passing tests do
-**not** establish matcher accuracy, fairness, or external validity.
+CI runs these checks on pull requests and pushes to `main`. The scoring tests check the rules that count verdicts and flag claims for review. Measuring the model’s accuracy requires the independent judgments described above.
 
-The current demonstration uses one corpus/summary pair, selected examples, and
-the same model family for summarization and judging. A review flag can indicate
-dilution **or** omission; it does not by itself prove assimilation into a majority
-theme. This prototype supports inspection, not automated decisions about whose
-feedback matters. See the [evaluation protocol](docs/validation.md) for the
-proposed held-out, independently annotated study.
+The [scoring rules](src/scoring/coverage.ts), [server-side model requests](src/server/matcher.ts), and [review interface](src/App.tsx) are available for inspection. The [original build notes](docs/build-notes.md) document Codex’s contribution and the implementation decisions reviewed by the author.
 
-## Project structure
-
-- `fixtures/`: source comments, reference claims, summary, cached verdicts
-- `src/scoring/coverage.ts`: deterministic coverage aggregation
-- `src/server/matcher.ts`: server-side model request and defensive parsing
-- `src/api/matcher.ts`: client requests and bounded concurrency
-- `src/App.tsx`: cached/live interface
-- `tests/`: scoring behavior checks
-
-## Where Codex accelerated this build
-
-The original build used Codex and GPT-5.6 for scoring implementation, matcher
-integration, and the cached/live interface. The build record describes the
-acceptance criteria and human review of parsing and flagging behavior.
-[Original build notes and session attribution](docs/build-notes.md) preserve the
-detailed record. AI-assisted implementation is distinct from independent
-scientific validation.
-
-## License
-
-[MIT](LICENSE).
+[MIT License](LICENSE).

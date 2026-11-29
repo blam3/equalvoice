@@ -70,7 +70,7 @@ function parseMatcherResponse(output: string): MatcherResponse {
   }
 
   if (!isMatcherResponse(parsed)) {
-    throw new MatcherParseError('Matcher response does not match the required JSON shape.')
+    throw new MatcherParseError('The response did not include the required assessment fields.')
   }
 
   return parsed
@@ -107,7 +107,7 @@ export async function matchClaim(
     '{summary.text}',
     summaryText,
   )
-  let lastParseError = 'Matcher returned invalid JSON.'
+  let lastParseError = 'The model returned an unreadable assessment.'
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
@@ -132,10 +132,10 @@ export async function matchClaim(
       }
 
       if (!(error instanceof MatcherParseError)) {
-        return errorVerdict(claimId, `Matcher request failed: ${lastParseError}`)
+        return errorVerdict(claimId, `Assessment request failed: ${lastParseError}`)
       }
     }
   }
 
-  return errorVerdict(claimId, `Matcher returned invalid JSON after one retry: ${lastParseError}`)
+  return errorVerdict(claimId, `The model returned an unreadable assessment twice: ${lastParseError}`)
 }

@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => {
 
               const existing = await readFile(verdictsPath, 'utf8')
               if (existing.trim() !== '[]') {
-                sendJson(response, 409, { error: 'Cached verdicts already exist.' })
+                sendJson(response, 409, { error: 'The new assessments are available in this session. The saved example is kept separately.' })
                 return
               }
 
@@ -95,7 +95,7 @@ export default defineConfig(({ mode }) => {
               sendJson(response, 201, { ok: true })
             } catch (error) {
               sendJson(response, 500, {
-                error: error instanceof Error ? error.message : 'Could not cache verdicts.',
+                error: error instanceof Error ? error.message : 'Could not save the assessments.',
               })
             }
             return
