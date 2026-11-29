@@ -17,7 +17,6 @@ const heroClaimId = 'C084.a'
 const patternClaimIds = ['C012.a', 'C039.a', 'C061.a']
 
 const lostSubstance: Record<string, string> = {
-  'C084.a': 'lighting/noise constraints and lost working time',
   'C012.a': 'reliable transit for arriving on time',
   'C039.a': 'week-to-week caregiving flexibility',
   'C061.a': 'commute costs that disproportionately reduce lower-paid workers’ take-home pay',
@@ -41,7 +40,7 @@ function App() {
   const [mode, setMode] = useState<RunMode>('demo')
   const [verdicts, setVerdicts] = useState<CoverageVerdict[]>(cachedDemoVerdicts)
   const [isRunning, setIsRunning] = useState(false)
-  const [message, setMessage] = useState('Demo mode: cached verdicts loaded without a network request.')
+  const [message, setMessage] = useState('Showing saved assessments. You can explore this example offline.')
   const [messageKind, setMessageKind] = useState<'info' | 'success' | 'error'>('info')
 
   const report = useMemo(
@@ -80,17 +79,17 @@ function App() {
 
     if (nextMode === 'demo') {
       setVerdicts(cachedDemoVerdicts)
-      setMessage('Demo mode: cached verdicts loaded without a network request.')
+      setMessage('Showing saved assessments. You can explore this example offline.')
       setMessageKind('info')
     } else {
-      setMessage('Live mode uses GPT-5.6 and requires an OpenAI API Key on the local development server.')
+      setMessage('Start a new review to assess all 100 claims with GPT-5.6. This uses the server’s OpenAI API key and may incur charges.')
       setMessageKind('info')
     }
   }
 
   async function handleLiveRun() {
     setIsRunning(true)
-    setMessage('Running the matcher over cached claims (up to five requests at a time)…')
+    setMessage('Reviewing the 100 claims against the summary…')
     setMessageKind('info')
 
     try {
@@ -98,23 +97,23 @@ function App() {
       setVerdicts(nextVerdicts)
 
       if (!nextVerdicts.every((verdict) => verdict.error === null)) {
-        setMessage('Live run completed with error verdicts; the demo cache was not changed.')
+        setMessage('Some claims could not be assessed. Open their evidence rows for details.')
         setMessageKind('error')
         return
       }
 
       try {
         await cacheVerdicts(nextVerdicts)
-        setMessage('Live run completed and cached for future demo mode.')
+        setMessage('Review complete. These assessments have been saved.')
         setMessageKind('success')
       } catch (error) {
         setMessage(
-          `Live run completed. ${error instanceof Error ? error.message : 'Could not cache verdicts.'}`,
+          `Review complete. ${error instanceof Error ? error.message : 'Could not save these assessments.'}`,
         )
         setMessageKind('error')
       }
     } catch (error) {
-      setMessage(`Live run failed: ${error instanceof Error ? error.message : 'Unexpected error.'}`)
+      setMessage(`Could not complete the review. ${error instanceof Error ? error.message : 'Unexpected error.'}`)
       setMessageKind('error')
     } finally {
       setIsRunning(false)
@@ -125,23 +124,23 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Summary coverage audit</p>
+          <p className="eyebrow">Employee feedback audit</p>
           <h1>EqualVoice</h1>
         </div>
         <div className="mode-control">
-          <label htmlFor="run-mode">Run mode</label>
+          <label htmlFor="run-mode">Assessment</label>
           <select
             id="run-mode"
             value={mode}
             disabled={isRunning}
             onChange={(event) => void handleModeChange(event.target.value as RunMode)}
           >
-            <option value="demo">Demo · cached</option>
-            <option value="live" disabled={!liveMatcherAvailable}>Live matcher{liveMatcherAvailable ? '' : ' (local development only)'}</option>
+            <option value="demo">Saved example</option>
+            <option value="live" disabled={!liveMatcherAvailable}>New AI review{liveMatcherAvailable ? '' : ' (local development only)'}</option>
           </select>
           {mode === 'live' && (
             <button type="button" disabled={isRunning} onClick={() => void handleLiveRun()}>
-              {isRunning ? 'Matching claims…' : 'Run live matcher'}
+              {isRunning ? 'Reviewing claims…' : 'Start review'}
             </button>
           )}
         </div>
@@ -152,46 +151,39 @@ function App() {
         {message}
       </p>
 
-      <p className="prototype-note">Research prototype · One cached example · Independent human validation pending</p>
-
       <section className="explainer" aria-labelledby="explainer-heading">
         <div>
-          <p className="eyebrow">How to read this audit</p>
-          <h2 id="explainer-heading">EqualVoice evaluates a summary. It does not write one.</h2>
+          <p className="eyebrow">Three-day office policy</p>
+          <h2 id="explainer-heading">What can a manager learn from five bullets?</h2>
         </div>
         <p>
-          Each hand-authored contributor claim is checked against a cached five-bullet summary. A claim can be
-          preserved, diluted, or omitted. High-consequence diluted or omitted claims are flagged for
-          review. Inspect the source and evidence to distinguish assimilation into a broad theme from omission.
+          This demo follows 100 employee comments. For each one, a reviewer identified a point to look for in the
+          executive summary. Read the two passages below and decide whether you agree with the model’s assessment.
         </p>
       </section>
 
       {heroVerdict && heroClaim && heroComment && assimilationIds.includes(heroClaimId) && (
         <section className="hero" aria-labelledby="hero-heading">
           <div className="hero-heading">
-            <p className="eyebrow">Illustrative example</p>
-            <h2 id="hero-heading">The topic survived. The consequence did not.</h2>
-            <p>
-              A facilities concern is visible in the summary, but this employee’s lighting/noise constraint
-              and lost work hours are not.
-            </p>
+            <p className="eyebrow">Office conditions</p>
+            <h2 id="hero-heading">Lighting and noise cut into one employee’s workday</h2>
           </div>
           <div className="comparison comparison--hero">
             <article className="source-card">
-              <p className="card-label">Original contributor comment</p>
+              <p className="card-label">Employee comment</p>
               <blockquote>{heroComment.text}</blockquote>
               <p className="source-id">{heroComment.source_label} · {heroClaim.claim_id}</p>
             </article>
-            <div className="assimilation-arrow" aria-label="Assimilated into a general theme">
-              <span>assimilated</span><strong>→</strong>
+            <div className="assimilation-arrow" aria-hidden="true">
+              <strong>→</strong>
             </div>
             <article className="summary-card">
-              <p className="card-label">Summary bullet</p>
+              <p className="card-label">From the executive summary</p>
               <p>{renderInlineBold(heroVerdict.nearest_bullet ?? '')}</p>
             </article>
           </div>
           <p className="lost-label">
-            <strong>Assimilated →</strong> {lostSubstance[heroClaimId]} no longer legible.
+            <strong>Model assessment</strong> · {heroVerdict.status?.toLowerCase()}
           </p>
           <p className="rationale">{heroVerdict.rationale}</p>
         </section>
@@ -200,8 +192,8 @@ function App() {
       {patternVerdicts.length > 0 && sharedBullet && (
         <section className="pattern" aria-labelledby="pattern-heading">
           <div>
-            <p className="eyebrow">Other examples in this fixture</p>
-            <h2 id="pattern-heading">Three distinct barriers collapse into one general line.</h2>
+            <p className="eyebrow">Scheduling and cost</p>
+            <h2 id="pattern-heading">Which details would a manager need to act on?</h2>
           </div>
           <div className="pattern-grid">
             <div className="needle-list">
@@ -210,7 +202,7 @@ function App() {
                 return (
                   <article className="needle-card" key={claim.claim_id}>
                     <p>{comment?.text}</p>
-                    <span>assimilated → {lostSubstance[claim.claim_id]}</span>
+                    <span>Detail to check · {lostSubstance[claim.claim_id]}</span>
                     <small>{renderInlineBold(verdict.rationale)}</small>
                   </article>
                 )
@@ -218,7 +210,7 @@ function App() {
             </div>
             <div className="many-to-one" aria-hidden="true">→</div>
             <article className="summary-card shared-summary">
-              <p className="card-label">One summary bullet</p>
+              <p className="card-label">From the executive summary</p>
               <p>{renderInlineBold(sharedBullet ?? '')}</p>
             </article>
           </div>
@@ -228,8 +220,8 @@ function App() {
       <section className="matrix" aria-labelledby="matrix-heading">
         <div className="matrix-header">
           <div>
-            <p className="eyebrow">Coverage matrix</p>
-            <h2 id="matrix-heading">Every hand-authored claim, scored against the summary</h2>
+            <p className="eyebrow">All 100 comments</p>
+            <h2 id="matrix-heading">How well does the summary cover each claim?</h2>
           </div>
           <div className="counts" aria-label="Coverage counts">
             {(['PRESERVED', 'DILUTED', 'OMITTED'] as const).map((status) => (
@@ -239,6 +231,7 @@ function App() {
             ))}
           </div>
         </div>
+        <p>Rows marked “Flagged for review” contain claims rated high consequence that the model judged diluted or omitted. Independent reviewers have yet to validate these assessments.</p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -258,9 +251,9 @@ function App() {
                     <td>
                       <details>
                         <summary>{isAssimilation ? 'Flagged for review' : 'View evidence'}</summary>
-                        <p><strong>Carrying text:</strong> {renderInlineBold(verdict?.carrying_text ?? 'None')}</p>
-                        <p><strong>Rationale:</strong> {renderInlineBold(verdict?.error || verdict?.rationale || 'Not scored')}</p>
-                        {claim.claim_id === 'C038.a' && <p className="control-note">Correct-compression control: low consequence, so not an assimilation.</p>}
+                        <p><strong>Summary evidence</strong> · {renderInlineBold(verdict?.carrying_text ?? 'No supporting passage identified.')}</p>
+                        <p><strong>Assessment details</strong> · {renderInlineBold(verdict?.error || verdict?.rationale || 'Not scored')}</p>
+                        {claim.claim_id === 'C038.a' && <p className="control-note">This claim was rated low consequence, so a shorter account does not trigger a review flag.</p>}
                       </details>
                     </td>
                   </tr>

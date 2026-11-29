@@ -2,6 +2,8 @@
 
 EqualVoice helps people who use AI to summarize feedback check what each contributor said against the account that reaches decision-makers. The demo follows 100 employee comments about a three-day office policy into a five-bullet executive summary.
 
+![EqualVoice comparing an employee’s account of lost work time with the executive summary’s recommendation for quiet zones.](docs/demo.png)
+
 ## What a manager would miss
 
 > On in-office days I sometimes lose a chunk of working time to lighting and background noise that I don't deal with at home.
@@ -39,13 +41,13 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. **Demo · cached** loads the saved assessments and works offline after installation, with no API key. Open a row in the coverage matrix to read the evidence for its label. To preview a static build, run `npm run build` and then `npm run preview`.
+Open the URL printed by Vite. **Saved example** loads the saved assessments and works offline after installation, with no API key. Open a row in the claims table to read the evidence for its label. To preview a static build, run `npm run build` and then `npm run preview`.
 
 ### Request fresh assessments
 
-The **Live matcher** control asks GPT-5.6 to repeat the claim-by-claim review. Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, restart `npm run dev`, and select **Live matcher** in the app. This option requires local development server access and an API account with access to `gpt-5.6`. The key stays on the server.
+The **New AI review** control asks GPT-5.6 to repeat the claim-by-claim review. Copy `.env.example` to `.env`, set `OPENAI_API_KEY`, restart `npm run dev`, and select **New AI review**, then **Start review**. This option requires local development server access and an API account with access to `gpt-5.6`. The key stays on the server.
 
-A full run requests an assessment for each of the 100 claims, with up to five requests in flight. API charges may apply. The server retries an invalid response once and shows an error if the assessment still fails. Live results appear in the current session. Select **Demo · cached** to return to the committed example.
+A full run requests an assessment for each of the 100 claims, with up to five requests in flight. API charges may apply. The server retries an invalid response once and shows an error if the assessment still fails. Live results appear in the current session. Select **Saved example** to return to the committed example.
 
 ## Development
 
