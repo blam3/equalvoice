@@ -2,6 +2,16 @@
 
 Suppose an employee describes losing work time to lighting and noise. A summary can reuse those words while dropping the lost time, or describe the same loss in different words. Would the evaluator flag both losses and accept both faithful accounts? This study simulates the review decisions directly. It uses no employee records, generated text, API calls, or actual model ratings.
 
+## What the figure shows
+
+![Simulated miss rates and estimation error for the 72-claim design.](simulated-audit.png)
+
+In the equal-accuracy scenario, both judges are correct on 71% of the balanced set of variants. Among summaries that lose the consequence, close wording increases B’s miss rate from 21% to 51%. A’s miss rate stays at 29%. These are population probabilities specified by the simulation. The right panel asks how accurately each estimator recovers the difference between the two judges’ increases.
+
+With 72 claims, the unrestricted paired estimate had a root mean squared error (RMSE) of 9.90 percentage points. The pooled estimate and Rasch model each had an RMSE of 8.55 points. When faithful summaries were made easier for B, both pooled methods overestimated the queue-impact contrast by 8.3 points on average, compared with 0.3 points for the unrestricted estimate.
+
+The shared-penalty scenario separates queue impact from differential item functioning (DIF). Both judges receive the same conditional log-odds penalty, yet their starting abilities yield a 3.3-point difference in the increases in their miss rates. With 72 claims, the conditional interaction test rejected zero in 4.1% of 1,000 replications at a nominal 5% significance level.
+
 ## Target and experimental design
 
 All simulated source claims are designated high consequence. Each has four summary variants crossing close wording versus paraphrase with consequence retained versus lost. A correct review decision accepts a retained consequence or flags a lost one. Calling a lost claim preserved counts as a miss. The three-way production rubric is collapsed to the binary action that controls entry to the review queue.
@@ -47,7 +57,7 @@ All three estimates of queue impact use identical simulated studies and target t
 
 At 576 ratings in the equal-accuracy scenario, the unrestricted estimate had RMSE of 9.9 points with 72 claims and 10.2 with 24. Both pooled methods had about 8.5–8.6 points with 72 claims and 8.3–8.4 with 24. The allocation differences were small relative to Monte Carlo uncertainty. The close agreement of the pooled average and Rasch estimates shows how much of the apparent precision gain can be reproduced with the same pooling assumptions.
 
-With 72 claims, the conditional interaction test rejected zero in 5.5% of ability-only studies and 4.1% of shared-penalty studies, both null scenarios. It detected B’s true −1.5-logit interaction in 93.3% of equal-accuracy studies. Under shifted calibration conditions, the conditional estimate averaged about −2.14 logits and its nominal 95% interval covered −1.5 in only 72.7% of studies. For the separate queue-impact target, interval coverage was 96.2% for the unrestricted estimate, 85.4% for the pooled average and 85.3% for Rasch.
+With 72 claims, the conditional interaction test rejected zero in 5.5% of ability-only studies. It detected B’s true −1.5-logit interaction in 93.3% of equal-accuracy studies. Under shifted calibration conditions, the conditional estimate averaged about −2.14 logits and its nominal 95% interval covered −1.5 in only 72.7% of studies. For the separate queue-impact target, interval coverage was 96.2% for the unrestricted estimate, 85.4% for the pooled average and 85.3% for Rasch.
 
 These results concern two fictional judges, one specified difficulty distribution and conditionally independent ratings. An empirical audit would need independent review of whether the proposed rewrites really retain or lose the same consequence, plus multiple source documents to assess variation between summaries.
 

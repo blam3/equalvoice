@@ -22,15 +22,15 @@ EqualVoice brings the comment and the facilities bullet together for review. Its
 
 The fairness question here is about whose experience enters the record used to make a decision. A concern raised once may warrant a policy change even if dozens of people describe a benefit. The audit tracks the content of comments. The demo supplies no basis for inferring anyone’s identity or estimating disparities between demographic groups.
 
-## Simulated study · Can an AI reviewer give a summary too much credit?
+## Simulated study · What overall accuracy can hide
 
-Imagine a summary that repeats “lighting and background noise” and leaves out the employee’s lost work time. How often would an evaluator accept it? We simulated two judges and gave them the same overall accuracy, **71%**. On summaries that dropped a consequence, Judge A missed 29 losses per 100 with either wording. Judge B missed **21 per 100** when the summary paraphrased the source and **51 per 100** when it echoed the source. In EqualVoice, each missed high-consequence loss would stay out of the review queue. All ratings in this study are simulated.
+Two simulated reviewers had **71% overall accuracy** by design. When a summary dropped a consequence but echoed the employee’s wording, one reviewer missed **51 of every 100 such omissions**. With the same concern paraphrased, it missed **21**. The other reviewer missed 29 with either wording.
 
-![Simulated results. Two judges with equal overall accuracy miss different numbers of closely worded losses. A pooled average and a Rasch model have nearly identical error across the four scenarios.](analysis/irt-dif/simulated-audit.png)
+That difference matters for the review queue. A summary can repeat “lighting and background noise” while leaving out the work time an employee lost. If the reviewer accepts it, the case never gets flagged. An audit of real summaries could check for this failure by comparing how often a reviewer catches the same missing detail across both wordings.
 
-**Does that gap establish differential item functioning (DIF)?** The audit team cares about extra misses per 100 losses. The psychometric question is whether close wording gives one judge an additional penalty after accounting for baseline proficiency and the difficulty of the claim. Those questions can have different answers. In a separate simulation, both judges received exactly the same wording penalty on the model’s log-odds scale. Their starting abilities differed, so the increases in their miss rates still differed by **3.3 percentage points**. A test of the conditional judge-by-wording interaction flagged a difference in **4.1%** of 1,000 simulated studies with 72 claims, close to its nominal 5% false-alarm rate.
+![Simulated reviewers with equal overall accuracy have different miss rates. The right panel compares three ways to estimate the effect of wording.](analysis/irt-dif/simulated-audit.png)
 
-**What did the model add?** In the equal-accuracy scenario, the paired estimate used only the two versions of each loss. Its error in estimating the 30-point gap was **9.90 percentage points** (root mean squared error). Two methods also used ratings of faithful summaries to calibrate each judge. A simple pooled average and a Rasch item response model each had **8.55 points** of error. Both benefited from treating those calibration cases as equally difficult. When we made faithful summaries easier for Judge B, both methods overstated the gap by **8.3 points** on average. The unrestricted paired estimate overstated it by **0.3 points**. The right panel shows all three methods on the same simulated ratings. [Study design, conditional DIF tests, and full results](analysis/irt-dif/README.md)
+A simple pooled average estimated the gap about as accurately as the item response model. Both overstated it when the examples used for calibration were easier for one reviewer. [Study design, DIF tests, and full results](analysis/irt-dif/README.md)
 
 ## What would make this useful in practice?
 
