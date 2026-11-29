@@ -5,6 +5,7 @@ difficulty <- c(-1, 0, 1)
 weights <- c(.25, .5, .25)
 # Within each judge: lost/far, lost/close, retained/far, retained/close.
 design <- cbind(A = rep(c(1, 0), each = 4), B = rep(c(0, 1), each = 4),
+                close_loss = as.integer(seq_len(8) %in% c(2, 6)),
                 focal = as.integer(seq_len(8) == 6))
 contrast <- c(-1, 1, 0, 0, 1, -1, 0, 0)
 # Response = correct review decision. On a lost claim, incorrect = preserved.
@@ -12,12 +13,13 @@ prob <- function(eta) plogis(outer(eta, difficulty, "-"))
 rates <- function(eta) drop(prob(eta) %*% weights)
 
 population <- function(scenario) {
-  penalty <- if (scenario == "Ability only") 0 else -1.5
+  penalty <- if (scenario %in% c("Ability only", "Common wording")) 0 else -1.5
+  common <- if (scenario == "Common wording") -1.5 else 0
   ability_b <- if (penalty == 0) 1.6 else uniroot(function(b) {
-    p <- rates(drop(design %*% c(1, b, penalty)))
+    p <- rates(drop(design %*% c(1, b, common, penalty)))
     mean(p[5:8]) - mean(p[1:4])
   }, c(1, 3), tol = 1e-12)$root
-  eta <- drop(design %*% c(1, ability_b, penalty))
+  eta <- drop(design %*% c(1, ability_b, common, penalty))
   # Undisclosed advantage on retained claims violates the assumed anchor model.
   if (scenario == "Shifted anchors") eta[7:8] <- eta[7:8] + 1
   prob(eta)
@@ -40,15 +42,18 @@ fit_rasch <- function(y, repeats) {
   }
   fn <- function(b) evaluate(b)$loss
   gr <- function(b) evaluate(b)$gradient
-  fit <- optim(c(1, 1, 0), fn, gr, method = "L-BFGS-B",
-               lower = rep(-8, 3), upper = rep(8, 3))
+  fit <- optim(c(1, 1, 0, 0), fn, gr, method = "L-BFGS-B",
+               lower = rep(-8, 4), upper = rep(8, 4))
   if (fit$convergence != 0 || any(abs(fit$par) >= 7.999)) stop("Fit failed or hit bound")
   at <- evaluate(fit$par)
   gradient <- drop(crossprod(design, contrast * drop((at$p * (1 - at$p)) %*% weights)))
-  direction <- solve(optimHess(fit$par, fn, gr), gradient)
-  influence <- drop(at$scores %*% direction)
-  list(pred = drop(at$p %*% weights),
-       se = sqrt(sum(influence^2) * nrow(y) / (nrow(y) - 1)))
+  hessian <- optimHess(fit$par, fn, gr)
+  cluster_se <- function(derivative) {
+    influence <- drop(at$scores %*% solve(hessian, derivative))
+    sqrt(sum(influence^2) * nrow(y) / (nrow(y) - 1))
+  }
+  list(pred = drop(at$p %*% weights), se = cluster_se(gradient),
+       delta = unname(fit$par[4]), delta_se = cluster_se(c(0, 0, 0, 1)))
 }
 
 simulate <- function(p, n, repeats) {
@@ -65,14 +70,24 @@ simulate <- function(p, n, repeats) {
     c(error = error, covered = abs(error) <= radius, detected = abs(estimate) > radius,
       prediction = mean((pred - truth)^2))
   }
-  rbind(Paired = assess(paired, sd(drop(y %*% contrast) / repeats) / sqrt(n)),
-        Rasch = assess(irt$pred, irt$se))
+  # Match the Rasch cell-equality restrictions without a latent trait model.
+  pooled_y <- y
+  for (cells in list(c(1, 3, 4), c(5, 7, 8))) {
+    pooled_y[, cells] <- rowMeans(y[, cells])
+  }
+  empirical <- function(counts) {
+    assess(colMeans(counts) / repeats, sd(drop(counts %*% contrast) / repeats) / sqrt(n))
+  }
+  list(marginal = rbind(Paired = empirical(y), Pooled = empirical(pooled_y),
+                        Rasch = assess(irt$pred, irt$se)),
+       conditional = c(estimate = irt$delta, radius = qt(.975, n - 1) * irt$delta_se))
 }
 
-scenarios <- c("Ability only", "Equal accuracy", "Shifted anchors")
+scenarios <- c("Ability only", "Equal accuracy", "Shifted anchors", "Common wording")
 allocations <- data.frame(n = c(24, 72), repeats = c(3, 1))
 results <- list()
 truths <- list()
+conditional <- list()
 for (i in seq_along(scenarios)) {
   scenario <- scenarios[i]
   p <- population(scenario)
@@ -86,7 +101,18 @@ for (i in seq_along(scenarios)) {
     n <- allocations$n[j]
     repeats <- allocations$repeats[j]
     set.seed(341700 + 10 * i + j)
-    draws <- replicate(B, simulate(p, n, repeats))
+    replications <- replicate(B, simulate(p, n, repeats), simplify = FALSE)
+    draws <- simplify2array(lapply(replications, "[[", "marginal"))
+    coef_draws <- simplify2array(lapply(replications, "[[", "conditional"))
+    # B minus A, close minus far, on conditional log odds of correct review.
+    by_difficulty <- -drop(contrast %*% qlogis(p))
+    delta <- by_difficulty[1]
+    stopifnot(max(abs(by_difficulty - delta)) < 1e-10)
+    err <- coef_draws["estimate", ] - delta
+    conditional[[length(conditional) + 1]] <- data.frame(scenario, n, repeats,
+      delta, bias = mean(err), rmse = sqrt(mean(err^2)),
+      coverage = mean(abs(err) <= coef_draws["radius", ]),
+      reject_zero = mean(abs(coef_draws["estimate", ]) > coef_draws["radius", ]))
     for (method in dimnames(draws)[[1]]) {
       errors <- draws[method, "error", ]
       rmse <- sqrt(mean(errors^2))
@@ -105,6 +131,11 @@ stopifnot(abs(diff(truths$accuracy[truths$scenario == "Equal accuracy"])) < 1e-1
           all(results$target[results$scenario == "Ability only"] == 0),
           all(allocations$n * allocations$repeats * 8 == 576),
           all(is.finite(as.matrix(results[, 5:11]))))
+conditional <- do.call(rbind, conditional)
+stopifnot(all(abs(conditional$delta[conditional$scenario == "Common wording"]) < 1e-10),
+          all(abs(results$target[results$scenario == "Common wording"]) > .01),
+          all(abs(conditional$delta[conditional$scenario == "Equal accuracy"] + 1.5) < 1e-10))
+write.csv(conditional, file.path(out, "conditional.csv"), row.names = FALSE)
 write.csv(results, file.path(out, "results.csv"), row.names = FALSE)
 write.csv(truths, file.path(out, "population.csv"), row.names = FALSE)
 
@@ -121,12 +152,12 @@ barplot(t(bars) * 100, beside = TRUE, col = colors, border = NA, ylim = c(0, 100
 legend("topright", c("Judge A", "Judge B"), fill = colors, border = NA, bty = "n",
        horiz = TRUE, cex = .8)
 panel <- subset(results, n == 72)
-values <- matrix(panel$rmse * 100, 2)
-positions <- barplot(values, beside = TRUE, col = colors, border = NA,
-        ylim = c(0, max(values) * 1.45), names.arg = c("Ability\nonly", "Equal\naccuracy", "Shifted\nanchors"),
+values <- matrix(panel$rmse * 100, 3)
+positions <- barplot(values, beside = TRUE, col = c(colors[1], "#749376", colors[2]), border = NA,
+        ylim = c(0, max(values) * 1.45), names.arg = c("Ability\nonly", "Equal\naccuracy", "Shifted\nanchors", "Shared\npenalty"),
         ylab = "Estimation error (RMSE, pp)", main = "Estimating the wording effect")
 segments(positions, values - 1.96 * panel$rmse_mcse * 100,
          positions, values + 1.96 * panel$rmse_mcse * 100, lwd = 2)
-legend("topright", c("Paired", "Rasch IRT"), fill = colors, border = NA, bty = "n",
+legend("topright", c("Paired", "Pooled", "Rasch"), fill = c(colors[1], "#749376", colors[2]), border = NA, bty = "n",
        horiz = TRUE, cex = .8)
 invisible(dev.off())
