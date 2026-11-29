@@ -22,6 +22,16 @@ EqualVoice brings the comment and the facilities bullet together for review. Its
 
 The fairness question here is about whose experience enters the record used to make a decision. A concern raised once may warrant a policy change even if dozens of people describe a benefit. The audit tracks the content of comments. The demo supplies no basis for inferring anyone’s identity or estimating disparities between demographic groups.
 
+## Simulated study · Can an AI reviewer give a summary too much credit?
+
+Imagine a summary that repeats “lighting and background noise” and leaves out the employee’s lost work time. How often would an evaluator accept it? We simulated two judges and gave them the same overall accuracy, **71%**. On summaries that dropped a consequence, Judge A missed 29 losses per 100 with either wording. Judge B missed **21 per 100** when the summary paraphrased the source and **51 per 100** when it echoed the source. In EqualVoice, each missed high-consequence loss would stay out of the review queue. All ratings in this study are simulated.
+
+![Simulated results. Two equally accurate judges respond differently to close wording. A Rasch model estimates that difference more precisely when calibration items behave as assumed.](analysis/irt-dif/simulated-audit.png)
+
+We tested two ways to estimate those **30 additional misses per 100**. The paired estimate compares each judge’s decisions on two versions of the same loss. The item response theory (IRT) model also uses decisions on faithful summaries to estimate judge ability and accounts for shared claim difficulty. The right panel shows estimation error over 1,000 simulated studies per scenario, each with 72 claims and 576 ratings. Lower bars mean estimates closer to the known effect.
+
+When the calibration assumptions held in the equal-accuracy scenario, error fell from **9.9 percentage points** with the paired estimate to **6.3** with IRT. Then we made faithful summaries unusually easy for Judge B while keeping its responses to losses exactly the same. IRT overstated the wording effect by **8.1 points** on average, compared with **0.3 points** for the paired estimate. For an audit team, the paired comparison provides a direct check on how much the IRT result depends on the examples used to calibrate the judges. [Study design, results, and reproduction instructions](analysis/irt-dif/README.md)
+
 ## What would make this useful in practice?
 
 Before an HR or public consultation team could rely on the flags, it would need to know how often the evaluator overlooks consequential losses and how often it sends reviewers back to claims the summary already covers. The demo uses one collection of comments, and the same model family produced the summary and the coverage judgments. Independent human validation is pending.
