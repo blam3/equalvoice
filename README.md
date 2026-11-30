@@ -24,11 +24,11 @@ The fairness question here is about whose experience enters the record used to m
 
 ## Simulated study · What overall accuracy can hide
 
-Two simulated reviewers had **71% overall accuracy** by design. When a summary dropped a consequence but echoed the employee’s wording, one reviewer missed **51 of every 100 such omissions**. With the same concern paraphrased, it missed **21**. The other reviewer missed 29 with either wording.
+We set two hypothetical reviewers to **71% overall accuracy** and gave one a tendency to accept summaries that echo an employee’s words. For every 100 summaries that omit a consequence, that reviewer would be expected to let **51** through when the summary echoes the source and **21** when it paraphrases. The other reviewer would let 29 through with either wording. These rates come from the simulation assumptions. No LLM was tested in this study.
 
 That difference matters for the review queue. A summary can repeat “lighting and background noise” while leaving out the work time an employee lost. If the reviewer accepts it, the case never gets flagged. An audit of real summaries could check for this failure by comparing how often a reviewer catches the same missing detail across both wordings.
 
-![Simulated results for one reviewer. Out of 100 omissions, it missed 51 when the summary echoed the employee’s words and 21 when it paraphrased them.](analysis/irt-dif/simulated-audit.png)
+![Simulation only. No LLM was tested. For every 100 summaries that omit a consequence, one hypothetical reviewer is expected to miss 51 omissions with echoed wording and 21 with paraphrased wording.](analysis/irt-dif/simulated-audit.png)
 
 [Study design, estimator comparison, and full results](analysis/irt-dif/README.md)
 

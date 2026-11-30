@@ -141,14 +141,16 @@ write.csv(truths, file.path(out, "population.csv"), row.names = FALSE)
 
 reviewer <- subset(truths, scenario == "Equal accuracy" & judge == "B")
 misses <- 100 * c(reviewer$close_loss_missed, reviewer$far_loss_missed)
-png(file.path(out, "simulated-audit.png"), width = 1200, height = 420, res = 140,
+png(file.path(out, "simulated-audit.png"), width = 1200, height = 460, res = 140,
     type = "cairo", bg = "white")
 par(mar = c(.7, 1.4, .7, 1.4), family = "sans", col = "#243C34",
     xaxs = "i", yaxs = "i")
 plot.new()
-plot.window(xlim = c(0, 100), ylim = c(0, 4))
-text(0, 3.7, "Simulated results · One reviewer", adj = 0, cex = 1.05)
-text(0, 3.1, "Missed omissions per 100", adj = 0, font = 2, cex = 1.7)
+plot.window(xlim = c(0, 100), ylim = c(0, 4.6))
+text(0, 4.33, "Simulation only · No LLM was tested", adj = 0, cex = 1.05)
+text(0, 3.65, "How many omissions would go unflagged?", adj = 0, font = 2, cex = 1.55)
+text(0, 3.08, "Expected misses by one hypothetical reviewer per 100 summaries that omit a consequence.",
+     adj = 0, cex = 1)
 rows <- c(1.8, .35)
 text(0, rows + .64, c("Summary echoes the employee’s words",
                       "Summary paraphrases the employee’s words"), adj = 0)
