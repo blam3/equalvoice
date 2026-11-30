@@ -22,6 +22,16 @@ EqualVoice brings the comment and the facilities bullet together for review. Its
 
 The fairness question here is about whose experience enters the record used to make a decision. A concern raised once may warrant a policy change even if dozens of people describe a benefit. The audit tracks the content of comments. The demo supplies no basis for inferring anyone’s identity or estimating disparities between demographic groups.
 
+## Simulated study · What overall accuracy can hide
+
+We set two hypothetical reviewers to **71% overall accuracy** and gave one a tendency to accept summaries that echo an employee’s words. For every 100 summaries that omit a consequence, that reviewer would be expected to let **51** through when the summary echoes the source and **21** when it paraphrases. The other reviewer would let 29 through with either wording. These rates come from the simulation assumptions. No LLM was tested in this study.
+
+That difference matters for the review queue. A summary can repeat “lighting and background noise” while leaving out the work time an employee lost. If the reviewer accepts it, the case never gets flagged. An audit of real summaries could check for this failure by comparing how often a reviewer catches the same missing detail across both wordings.
+
+![Simulation only. No LLM was tested. For every 100 summaries that omit a consequence, one hypothetical reviewer is expected to miss 51 omissions with echoed wording and 21 with paraphrased wording.](analysis/irt-dif/simulated-audit.png)
+
+[Study design, estimator comparison, and full results](analysis/irt-dif/README.md)
+
 ## What would make this useful in practice?
 
 Before an HR or public consultation team could rely on the flags, it would need to know how often the evaluator overlooks consequential losses and how often it sends reviewers back to claims the summary already covers. The demo uses one collection of comments, and the same model family produced the summary and the coverage judgments. Independent human validation is pending.
