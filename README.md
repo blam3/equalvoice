@@ -28,9 +28,9 @@ Two simulated reviewers had **71% overall accuracy** by design. When a summary d
 
 That difference matters for the review queue. A summary can repeat “lighting and background noise” while leaving out the work time an employee lost. If the reviewer accepts it, the case never gets flagged. An audit of real summaries could check for this failure by comparing how often a reviewer catches the same missing detail across both wordings.
 
-![Simulated reviewers with equal overall accuracy have different miss rates. The right panel compares three ways to estimate the effect of wording.](analysis/irt-dif/simulated-audit.png)
+![Simulated results for one reviewer. Out of 100 omissions, it missed 51 when the summary echoed the employee’s words and 21 when it paraphrased them.](analysis/irt-dif/simulated-audit.png)
 
-A simple pooled average estimated the gap about as accurately as the item response model. Both overstated it when the examples used for calibration were easier for one reviewer. [Study design, DIF tests, and full results](analysis/irt-dif/README.md)
+[Study design, estimator comparison, and full results](analysis/irt-dif/README.md)
 
 ## What would make this useful in practice?
 

@@ -2,11 +2,11 @@
 
 Suppose an employee describes losing work time to lighting and noise. A summary can reuse those words while dropping the lost time, or describe the same loss in different words. Would the evaluator flag both losses and accept both faithful accounts? This study simulates the review decisions directly. It uses no employee records, generated text, API calls, or actual model ratings.
 
-## What the figure shows
+## Comparing the estimators
 
-![Simulated miss rates and estimation error for the 72-claim design.](simulated-audit.png)
+In the equal-accuracy scenario, both judges are correct on 71% of the balanced set of variants. Among summaries that lose the consequence, close wording increases B’s miss rate from 21% to 51%. A’s miss rate stays at 29%. These are population probabilities specified by the simulation. The figure shows how accurately each estimator recovers the difference between the two judges’ increases in miss rates. Lower bars indicate smaller errors.
 
-In the equal-accuracy scenario, both judges are correct on 71% of the balanced set of variants. Among summaries that lose the consequence, close wording increases B’s miss rate from 21% to 51%. A’s miss rate stays at 29%. These are population probabilities specified by the simulation. The right panel asks how accurately each estimator recovers the difference between the two judges’ increases.
+![Simulated estimation error in four scenarios. The pooled and Rasch estimates have nearly identical error, and both have larger errors than the paired estimate when calibration items shift.](estimator-comparison.png)
 
 With 72 claims, the unrestricted paired estimate had a root mean squared error (RMSE) of 9.90 percentage points. The pooled estimate and Rasch model each had an RMSE of 8.55 points. When faithful summaries were made easier for B, both pooled methods overestimated the queue-impact contrast by 8.3 points on average, compared with 0.3 points for the unrestricted estimate.
 
@@ -51,7 +51,7 @@ All three estimates of queue impact use identical simulated studies and target t
 - [Monte Carlo results](results.csv) give the true target, signed bias, root mean squared error (RMSE), its Monte Carlo standard error, 95% interval coverage, the fraction of intervals excluding zero, and excess Brier risk. Probability-scale values multiply by 100 to get percentage points. Excess Brier risk is in squared probability units.
 - For the Rasch interval we use a source-clustered sandwich standard error and the delta method on the marginal probability contrast. All methods use a t critical value with source count minus one degrees of freedom. Coverage is measured against the generating target, including under model misspecification. At 1,000 replications the Monte Carlo standard error of a reported proportion is at most 1.6 percentage points.
 - For prediction, each method predicts all eight judge-by-variant probabilities for a fresh source of unknown difficulty. We average squared differences from the true marginal probabilities. This equals expected Brier score minus the irreducible outcome variance. Integrating the independent test population exactly avoids test-set sampling noise.
-- The figure uses the 72-source design in its right panel. Narrow lines give approximate 95% Monte Carlo uncertainty in RMSE. These intervals describe numerical precision across simulated studies.
+- The estimator comparison uses the 72-source design. Narrow lines give approximate 95% Monte Carlo uncertainty in RMSE. These intervals describe numerical precision across simulated studies.
 
 ## Budget and uncertainty in the simulated results
 
@@ -69,6 +69,6 @@ From the repository root, use base R with Cairo PNG support.
 Rscript --vanilla analysis/irt-dif/run.R
 ```
 
-The script generates all three CSVs and the figure. Each design has its own fixed seed. A convergence failure or parameter bound hit stops the run. The script also checks the rating budget, equal-accuracy calibration and null contrast. Production scoring and the offline demo run independently of R.
+The script generates all three CSVs and both figures. Each design has its own fixed seed. A convergence failure or parameter bound hit stops the run. The script also checks the rating budget, equal-accuracy calibration and null contrast. Production scoring and the offline demo run independently of R.
 
 The anchor stress test draws on research about how assumed invariant items affect DIF inference. This experiment uses a known latent scale and deliberately shifts calibration items. Anchor-free inference is a separate method with its own identification assumptions. [Psychometrika study on identification without known anchors](https://link.springer.com/article/10.1007/s11336-023-09930-9)

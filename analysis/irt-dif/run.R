@@ -139,18 +139,29 @@ write.csv(conditional, file.path(out, "conditional.csv"), row.names = FALSE)
 write.csv(results, file.path(out, "results.csv"), row.names = FALSE)
 write.csv(truths, file.path(out, "population.csv"), row.names = FALSE)
 
-png(file.path(out, "simulated-audit.png"), width = 1560, height = 750, res = 145,
+reviewer <- subset(truths, scenario == "Equal accuracy" & judge == "B")
+misses <- 100 * c(reviewer$close_loss_missed, reviewer$far_loss_missed)
+png(file.path(out, "simulated-audit.png"), width = 1200, height = 420, res = 140,
     type = "cairo", bg = "white")
-par(mfrow = c(1, 2), mar = c(5, 5, 4, 1), las = 1, fg = "#273D36",
+par(mar = c(.7, 1.4, .7, 1.4), family = "sans", col = "#243C34",
+    xaxs = "i", yaxs = "i")
+plot.new()
+plot.window(xlim = c(0, 100), ylim = c(0, 4))
+text(0, 3.7, "Simulated results · One reviewer", adj = 0, cex = 1.05)
+text(0, 3.1, "Missed omissions per 100", adj = 0, font = 2, cex = 1.7)
+rows <- c(1.8, .35)
+text(0, rows + .64, c("Summary echoes the employee’s words",
+                      "Summary paraphrases the employee’s words"), adj = 0)
+rect(0, rows, 100, rows + .38, col = "#E6EDE9", border = NA)
+rect(0, rows, misses, rows + .38, col = "#245D48", border = NA)
+text(misses + 1.2, rows + .19, round(misses), adj = 0, font = 2, cex = 1.12)
+invisible(dev.off())
+
+png(file.path(out, "estimator-comparison.png"), width = 1100, height = 650,
+    res = 145, type = "cairo", bg = "white")
+par(mar = c(4, 5, 3, 1), las = 1, fg = "#273D36",
     col.axis = "#273D36", col.lab = "#273D36", family = "sans")
 colors <- c("#286087", "#BA531C")
-example <- subset(truths, scenario == "Equal accuracy")
-bars <- rbind(example$accuracy, example$far_loss_missed, example$close_loss_missed)
-barplot(t(bars) * 100, beside = TRUE, col = colors, border = NA, ylim = c(0, 100),
-        names.arg = c("Overall\naccuracy", "Missed loss\n(paraphrase)", "Missed loss\n(close wording)"),
-        cex.names = .84, ylab = "Percent", main = "Two simulated judges")
-legend("topright", c("Judge A", "Judge B"), fill = colors, border = NA, bty = "n",
-       horiz = TRUE, cex = .8)
 panel <- subset(results, n == 72)
 values <- matrix(panel$rmse * 100, 3)
 positions <- barplot(values, beside = TRUE, col = c(colors[1], "#749376", colors[2]), border = NA,
